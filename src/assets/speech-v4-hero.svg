@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="50%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="accentCyan" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#06b6d4"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+    <linearGradient id="accentPurple" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+    <linearGradient id="accentGreen" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="50%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="softGlow">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="bigGlow">
+      <feGaussianBlur stdDeviation="20" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#334155" stroke-width="0.3" opacity="0.3"/>
+    </pattern>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <circle cx="300" cy="300" r="200" fill="#06b6d4" opacity="0.05" filter="url(#softGlow)"/>
+  <circle cx="900" cy="320" r="200" fill="#8b5cf6" opacity="0.05" filter="url(#softGlow)"/>
+
+  <!-- Headline -->
+  <text x="600" y="92" text-anchor="middle" fill="url(#titleGrad)" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="64" font-weight="800" filter="url(#glow)">Shiny.Speech 4.0</text>
+  <text x="600" y="136" text-anchor="middle" fill="#cbd5e1" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="24">Offline speech-to-text, on the device, on every OS</text>
+
+  <!-- Center: microphone -->
+  <circle cx="600" cy="330" r="95" fill="#06b6d4" opacity="0.08" filter="url(#bigGlow)"/>
+  <circle cx="600" cy="330" r="70" fill="none" stroke="url(#accentCyan)" stroke-width="2.5" opacity="0.7" filter="url(#glow)"/>
+  <rect x="582" y="282" width="36" height="62" rx="18" fill="none" stroke="#22d3ee" stroke-width="3"/>
+  <path d="M 566 326 Q 566 368 600 368 Q 634 368 634 326" fill="none" stroke="#22d3ee" stroke-width="3"/>
+  <line x1="600" y1="368" x2="600" y2="384" stroke="#22d3ee" stroke-width="3"/>
+  <line x1="584" y1="384" x2="616" y2="384" stroke="#22d3ee" stroke-width="3"/>
+
+  <!-- Waveform to the left -->
+  <g stroke="#22d3ee" stroke-width="4" stroke-linecap="round" opacity="0.8">
+    <line x1="420" y1="315" x2="420" y2="345"/>
+    <line x1="440" y1="295" x2="440" y2="365"/>
+    <line x1="460" y1="305" x2="460" y2="355"/>
+    <line x1="480" y1="280" x2="480" y2="380"/>
+    <line x1="500" y1="310" x2="500" y2="350"/>
+  </g>
+
+  <!-- Text lines to the right -->
+  <g stroke-linecap="round" stroke-width="6">
+    <line x1="700" y1="300" x2="800" y2="300" stroke="#a78bfa" opacity="0.8"/>
+    <line x1="700" y1="325" x2="780" y2="325" stroke="#a78bfa" opacity="0.6"/>
+    <line x1="700" y1="350" x2="790" y2="350" stroke="#a78bfa" opacity="0.4"/>
+  </g>
+
+  <!-- Left card: Whisper -->
+  <g transform="translate(90, 220)">
+    <rect width="230" height="140" rx="12" fill="url(#cardGrad)" stroke="#06b6d4" stroke-width="1.5"/>
+    <text x="115" y="34" text-anchor="middle" fill="#22d3ee" font-family="monospace" font-size="20" font-weight="bold">Whisper</text>
+    <text x="115" y="66" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="13">macOS · Windows · Linux</text>
+    <text x="115" y="88" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="13">iOS · Android</text>
+    <rect x="30" y="106" width="170" height="8" rx="4" fill="#334155"/>
+    <rect x="30" y="106" width="120" height="8" rx="4" fill="url(#accentCyan)"/>
+  </g>
+
+  <!-- Right card: Parakeet -->
+  <g transform="translate(880, 220)">
+    <rect width="230" height="140" rx="12" fill="url(#cardGrad)" stroke="#8b5cf6" stroke-width="1.5"/>
+    <text x="115" y="34" text-anchor="middle" fill="#a78bfa" font-family="monospace" font-size="20" font-weight="bold">Parakeet</text>
+    <text x="115" y="66" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="13">34s of speech</text>
+    <text x="115" y="88" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="13">in under 1s</text>
+    <rect x="30" y="106" width="170" height="8" rx="4" fill="url(#accentPurple)"/>
+  </g>
+
+  <!-- Bottom pills -->
+  <g font-family="monospace" font-size="15" text-anchor="middle">
+    <rect x="235" y="480" width="220" height="44" rx="22" fill="none" stroke="#10b981" stroke-width="1.5"/>
+    <text x="345" y="508" fill="#34d399">Verified models</text>
+    <rect x="490" y="480" width="220" height="44" rx="22" fill="none" stroke="#06b6d4" stroke-width="1.5"/>
+    <text x="600" y="508" fill="#22d3ee">100% offline</text>
+    <rect x="745" y="480" width="220" height="44" rx="22" fill="none" stroke="#8b5cf6" stroke-width="1.5"/>
+    <text x="855" y="508" fill="#a78bfa">AG-UI sessions</text>
+  </g>
+
+  <text x="600" y="590" text-anchor="middle" fill="#64748b" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="18">.NET MAUI · Blazor · .NET</text>
+</svg>

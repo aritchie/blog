@@ -1,0 +1,117 @@
+---
+title: 'Shiny.Speech 4.0 - Speech Recognition That Never Leaves the Device'
+description: 'Speech-to-text should just work, offline, on every OS. It mostly does not. So Shiny.Speech 4.0 brings Whisper to macOS, Windows, Linux, iOS and Android, adds NVIDIA Parakeet for push-to-talk dictation that finishes before you let go of the key, ships model catalogs with verified downloads, and lets AI Conversation sessions run straight into AgentView over AG-UI.'
+pubDate: 'Dec 08 2026'
+heroImage: '../../../../assets/speech-v4-hero.svg'
+tags: ['Shiny', '.NET', '.NET MAUI', 'AI', 'Speech']
+---
+
+import NugetPackages from '../../../../components/NugetPackages.astro';
+
+Here's something that shouldn't be hard but is: turning what someone says into text, on their own machine, without
+sending their voice to anybody.
+
+Every OS has a speech recognizer, and each one works differently. On iOS it wants a permission and sometimes a network
+connection. On a Mac it quietly stops working when the user has turned off Dictation or Siri, which a lot of people
+have. Windows has its own rules. Linux doesn't have one at all. Then a cloud provider is the obvious fallback, until
+someone asks where their voice notes went.
+
+I wanted one answer that works the same everywhere and stays on the device. That's what Shiny.Speech 4.0 is.
+
+<NugetPackages
+  title="Where this lives"
+  packages={[
+    { id: 'Shiny.Speech.Whisper', desc: 'Offline Whisper speech-to-text on macOS, Windows, Linux, iOS and Android, with a model catalog and verified downloads.' },
+    { id: 'Shiny.Speech.Parakeet', desc: 'NVIDIA Parakeet through sherpa-onnx: very fast offline dictation on macOS, Windows, Linux and Android.' },
+    { id: 'Shiny.AiConversation.AgUi', desc: 'Run an AI Conversation session as an AG-UI stream, ready for AgentView on MAUI or Blazor.' },
+    { id: 'Shiny.Speech', desc: 'The core: ISpeechToTextService, ITextToSpeechService and the cloud providers.' }
+  ]}
+/>
+
+## Whisper, everywhere
+
+Shiny.Speech had a Whisper provider before, but it was Linux-only. In 4.0 it's `Shiny.Speech.Whisper`, and it runs
+on macOS (Metal on Apple silicon), Windows, Linux (yes, a Raspberry Pi too), iOS and Android. It plugs in as a normal
+`ISpeechToTextService`, so code that already listens for speech doesn't change:
+
+```csharp
+services.AddWhisperSpeechToText(new WhisperConfig
+{
+    ModelType = GgmlType.BaseEn,
+    AutoDownloadModel = false,
+    InitialPrompt = "Shiny, MAUI, Blazor"   // teach it your words
+});
+
+var text = await stt.ListenUntilSilence();
+```
+
+The part I ended up using most is file transcription. Record something, hand it the WAV, and get text back with
+timestamps. It accepts any sample rate and any channel count, because I got tired of resampling audio by hand:
+
+```csharp
+var result = await transcriber.TranscribeFileAsync(wavPath, new WhisperTranscriptionOptions
+{
+    Language = "auto",
+    SegmentReceived = segment => Partial += segment.Text + " "
+}, ct);
+```
+
+## Parakeet, for when you can't wait
+
+Whisper is accurate, but it isn't fast enough for push-to-talk. Hold a key, say a sentence, let go, and then you wait.
+For dictation that wait is the whole experience.
+
+So 4.0 adds `Shiny.Speech.Parakeet`, which runs NVIDIA's Parakeet TDT 0.6B through sherpa-onnx. On my Mac it
+transcribes 34 seconds of speech in **under a second, on the CPU**, with punctuation and capitals, about as accurately
+as Whisper. The text is there by the time your finger is off the key:
+
+```csharp
+public class Dictation(ParakeetRecognizerCache cache, IParakeetTranscriber transcriber)
+{
+    public Task Prepare() => cache.PrepareAsync();
+
+    public async Task<string> Released(byte[] pcm, CancellationToken ct)
+        => (await transcriber.TranscribePcm16Async(pcm, sampleRate: 16000, cancellationToken: ct)).Text;
+}
+```
+
+There are two catches. The model takes about 2 GB of memory, so the cache unloads it after ten idle minutes and
+reloads it in about a second. And there's no iOS support, because sherpa-onnx doesn't run there. On iOS, use Whisper.
+
+## The boring part that took the longest: models
+
+Both engines need a model file of hundreds of megabytes on the device, and that's where most of the work went. Which
+model should a user download? Where does the file go? What happens when the download dies halfway through on hotel
+Wi-Fi?
+
+So both libraries come with a catalog. Each model has its exact size, a SHA-256, how fast and accurate it is, and a
+one-line "good for" description, ready to bind to a picker. `WhisperModels.GetRecommended()` picks one for the device
+it's running on. The model stores download to a temporary file and move it into place only after the size and hash
+check out. A half-finished or corrupt model never gets loaded, and a Parakeet download that stops picks up where it
+left off.
+
+## AI Conversation, meet AgentView
+
+Last month I wrote about [AgentView](/blog/2026/11/agentview-a2ui/). The obvious next step was to put Shiny's own AI
+Conversation behind it. `Shiny.AiConversation.AgUi` does that in one line:
+
+```csharp
+agentView.Session = AgentSession.Create(session.SessionId, session.RunAgUiAsync);
+```
+
+Streaming replies, tool calls, `ask_user` questions and Stop all map onto AG-UI. Add `opts.AddAgUiRenderTool()` and the
+model can draw real controls into the conversation instead of describing them.
+
+## If you used the Linux Whisper package
+
+`Shiny.Speech.Linux.Whisper` is gone. It's now `Shiny.Speech.Whisper` with `AddWhisperSpeechToText(...)`, and your
+downloaded models are reused. The [migration notes](https://shinylib.net/speech/whisper#migrating-from-shinyspeechlinuxwhisper)
+cover the rest.
+
+## Go try it
+
+Everything is on NuGet as **4.0.0**. The full details are on [shinylib.net/speech](https://shinylib.net/speech), and the
+[release notes](https://shinylib.net/speech/release-notes) list everything else in this release, including the new
+[Audio docs](https://shinylib.net/audio/).
+
+If you build something that listens, I'd love to hear about it.
