@@ -1,0 +1,133 @@
+---
+title: 'Two More Ways to Draw .NET MAUI: Impeller and Microsoft.Maui.Graphics'
+description: 'The Skia backend has two siblings. Platform.Maui.Impeller draws .NET MAUI with Flutter''s Impeller renderer on Metal, OpenGL ES and WebGL2, with no SkiaSharp in the app. Platform.Maui.Graphics draws it through Microsoft.Maui.Graphics on each platform''s own 2D API. Both are previews you can try in the browser today, and the MAUI Web Runner lets you throw your own APK or IPA at all of them.'
+pubDate: 'Dec 09 2026'
+tags: ['Shiny', '.NET', '.NET MAUI', 'Impeller', 'Flutter', 'Skia', 'WebAssembly', 'macOS', 'iOS', 'Android', 'Linux']
+---
+
+Two days ago I wrote about <a href="/blog/2026/12/maui-skia-backend" target="_blank" rel="noopener noreferrer">.NET MAUI drawn by Skia</a>. Once MAUI draws everything itself, the part that actually puts pixels on the screen turns out to be pretty small. The scene tree, layout, input, focus, accessibility, HarfBuzz text and the handlers don't care what's underneath.
+
+So naturally I had to ask: what else could sit underneath?
+
+Two answers came out of that, and both are running today: **Platform.Maui.Impeller** and **Platform.Maui.Graphics**.
+
+Same idea as Skia. Each window is **one GPU or canvas surface** and MAUI draws the whole UI into it. No native controls: no `UIButton`, no `android.widget.TextView`, no `<input>`. Your pages, your XAML, your bindings, your Shell, your C#: all the same. MAUI's own layout engine places everything.
+
+## Impeller: MAUI drawn by Flutter's renderer
+
+Impeller is the renderer Flutter built to replace Skia. It has a C interop API, which means .NET can call it. **Platform.Maui.Impeller** draws MAUI through that API: Metal on macOS and iOS, OpenGL ES on Android, and WebGL2 in the browser.
+
+The natives are built from **upstream <a href="https://github.com/flutter/flutter" target="_blank" rel="noopener noreferrer">flutter/flutter</a>** (one stable release, pinned by commit) over at <a href="https://github.com/shinyorg/impeller-natives" target="_blank" rel="noopener noreferrer">shinyorg/impeller-natives</a>. I added a few things to the interop API that MAUI needed: drawing HarfBuzz-shaped glyphs, offscreen read-back for snapshots and dirty-region repaint, zero-copy Metal textures for video, and a WebAssembly build that links straight into `dotnet.native.wasm`. Impeller's interop API has no ABI stability, so everything is pinned to one native build, and each host package pulls in the matching native package for you.
+
+The fun part: **an Impeller app ships no SkiaSharp at all.** The flip side, honestly:
+
+- **No web views.** `WebView` and `HybridWebView` show a placeholder.
+- **No SkiaSharp views and no Skia-specific controls.**
+- The gallery is the 40 backend-neutral MAUI pages. They open and render with no backend errors on macOS and Android, and the gallery runs on the iOS simulator and in Chrome over WebGL2 too.
+
+**Wayland (Linux) and Windows are in the works for Impeller.** Linux comes back once the backend supports Wayland, and Windows is planned on Impeller's OpenGL ES backend over ANGLE.
+
+## Microsoft.Maui.Graphics: MAUI through ICanvas
+
+The second one goes the other direction. Instead of bringing a graphics engine along, **Platform.Maui.Graphics** draws MAUI through Microsoft.Maui.Graphics' `ICanvas`, on whatever 2D API the platform already has:
+
+- **Web**: HTML Canvas 2D, one `<canvas>`
+- **macOS and iOS**: CoreGraphics
+- **Android**: the Android canvas, GPU-backed through `lockHardwareCanvas`
+- **Linux**: Cairo in a GTK 4 window (Maui.Graphics has no Linux canvas, so I wrote one)
+- **Windows**: GDI+ in a plain Win32 window, no Windows App SDK
+
+No SkiaSharp, no native graphics library. HarfBuzz, for shaping text, is the only native piece. It's a nice reminder of how much Maui.Graphics can already do: the full 149-page gallery (the MAUI pages plus the Shiny Controls and Shiny Shell tabs) runs its tour with no backend errors on the web, macOS, the iOS simulator, the Android emulator and Linux. **Windows only builds right now. I haven't been able to run it on Windows yet**, same as the Skia Windows host. Where `ICanvas` falls short, the backend fills in on the CPU (dashes, color filters) or approximates (no blur, sweep gradients become a solid color).
+
+## Who runs where
+
+Here's all three drawn backends side by side:
+
+| Platform | Skia | Impeller | Microsoft.Maui.Graphics |
+|---|---|---|---|
+| Web (WebAssembly) | ✅ WebGPU, falling back to WebGL2, then the CPU | ✅ WebGL2 | ✅ Canvas 2D |
+| macOS (AppKit) | ✅ Metal | ✅ Metal | ✅ CoreGraphics |
+| iOS (UIKit) | ✅ Metal | ✅ Metal | ✅ CoreGraphics |
+| Android | ✅ OpenGL ES | ✅ OpenGL ES | ✅ Android canvas (GPU) |
+| Linux (GTK 4) | ✅ OpenGL | 🚧 in the works (Wayland support) | ✅ Cairo |
+| Windows (Win32) | ⚠️ Direct3D 12: builds, not yet run on Windows | 🚧 in the works | ⚠️ GDI+: builds, not yet run on Windows |
+
+## The playground: one app, four renderers
+
+This is my favourite part. The web galleries are the same MAUI app drawn four different ways, and the **Rendered with** switch at the top flips between them. Open a page, flip the switch, and look at the same page drawn by something completely different:
+
+- <a href="https://shinyorg.github.io/mauiplatforms/" target="_blank" rel="noopener noreferrer">DOM</a>: real HTML elements
+- <a href="https://shinyorg.github.io/mauiplatforms/skia/" target="_blank" rel="noopener noreferrer">Skia</a>: Skia on WebGPU
+- <a href="https://shinyorg.github.io/mauiplatforms/graphics/" target="_blank" rel="noopener noreferrer">Graphics</a>: Microsoft.Maui.Graphics on Canvas 2D
+- <a href="https://shinyorg.github.io/mauiplatforms/impeller/" target="_blank" rel="noopener noreferrer">Impeller</a>: Flutter's Impeller on WebGL2 (this one goes live with the first Impeller preview release)
+
+## The MAUI Web Runner: bring your own app
+
+The galleries are my app. I wanted to see yours.
+
+The **<a href="https://shinyorg.github.io/mauiplatforms/runner/" target="_blank" rel="noopener noreferrer">MAUI Web Runner</a>** takes your MAUI app's Android **APK** or iOS **IPA** and runs it in the browser. No emulator, no simulator. It pulls your app's assemblies out of the package, rewrites the startup to use one of the web backends instead of Android or iOS, and runs it on .NET for WebAssembly. Pick DOM, Skia, Graphics or Impeller, or DOM and Skia side by side. It all happens in your browser tab; nothing gets uploaded anywhere.
+
+There's also a little CLI, `mauiwebrunner` (it needs .NET 10 or later). Point it at your project and it builds the Android or iOS head with the flags the runner needs, serves it on `localhost` and opens your browser:
+
+```bash
+curl -fLo mauiwebrunner https://shinyorg.github.io/mauiplatforms/runner/cli/mauiwebrunner-osx-arm64 && chmod +x mauiwebrunner
+./mauiwebrunner src/MyApp                  # build the Android head, run it as HTML (dom)
+./mauiwebrunner src/MyApp -p ios -r both   # build the iOS head, HTML and Skia side by side
+./mauiwebrunner MyApp-Signed.apk -r skia   # an .apk, .ipa or .app you already have
+```
+
+`-r` is the renderer: `dom`, `skia`, `graphics`, `impeller` or `both`. There are builds for macOS, Windows and Linux on the runner's start page.
+
+Now the big disclaimer: **this is super early alpha.** It *tries* to make a web version of your app. Custom handlers, `#if ANDROID` / `#if IOS` code, native libraries and third-party packages with platform builds can all trip it up. So far, the only app that has gone through it end to end is the stock `dotnet new maui` template.
+
+Which is exactly why I need your help. If you've got an APK or IPA that blows up in the runner, or one that actually works, <a href="https://github.com/shinyorg/mauiplatforms/issues" target="_blank" rel="noopener noreferrer">open an issue</a> and tell me which renderer you used. Sample apps and feedback are very, very welcome.
+
+## Getting started
+
+Both backends follow the same pattern as Skia. Your `App`, pages and services live in a shared `net11.0` project, and each platform gets a tiny head project that starts MAUI. Here are the web heads, the same way the sample galleries start:
+
+```csharp title="Program.cs (Impeller, web)"
+using Microsoft.Maui.Essentials.Impeller.Web;
+using Microsoft.Maui.Hosting;
+using Microsoft.Maui.Platform.Impeller.Web;
+
+public class MyWebApp : WebImpellerApplication
+{
+    protected override MauiApp CreateMauiApp() => MauiApp.CreateBuilder()
+        .UseMauiAppImpellerWeb(_ => new App())
+        .UseImpellerWebEssentials()
+        .Build();
+}
+
+public static class Program
+{
+    public static Task Main() => new MyWebApp().RunAsync();
+}
+```
+
+```csharp title="Program.cs (Microsoft.Maui.Graphics, web)"
+using Microsoft.Maui.Essentials.MauiGraphics.Web;
+using Microsoft.Maui.Hosting;
+using Microsoft.Maui.Platform.MauiGraphics.Web;
+
+public class MyWebApp : WebMgApplication
+{
+    protected override MauiApp CreateMauiApp() => MauiApp.CreateBuilder()
+        .UseMauiAppMgWeb(_ => new App())
+        .UseMgWebEssentials()
+        .Build();
+}
+
+public static class Program
+{
+    public static Task Main() => new MyWebApp().RunAsync();
+}
+```
+
+The other hosts look the same: `MacImpellerApplication`, `IosImpellerApplication`, `MacMgApplication` and friends. The docs on shinylib.net have the full setup for every head: <a href="https://shinylib.net/mauiplatforms/impeller/" target="_blank" rel="noopener noreferrer">Impeller</a> and <a href="https://shinylib.net/mauiplatforms/graphics/" target="_blank" rel="noopener noreferrer">Microsoft.Maui.Graphics</a>.
+
+## Where things stand
+
+Both are **previews**, and neither is on NuGet yet. **The first preview packages are coming**, each on its own release schedule apart from the web, tvOS and Skia packages. Until then, the playground, the runner and the <a href="https://github.com/shinyorg/mauiplatforms/tree/main/samples" target="_blank" rel="noopener noreferrer">sample heads</a> are the way to play with them.
+
+It's all on GitHub at <a href="https://github.com/shinyorg/mauiplatforms" target="_blank" rel="noopener noreferrer">shinyorg/mauiplatforms</a>. Go flip that Rendered with switch, throw your APK at the runner, and if something draws wrong (or doesn't draw at all), <a href="https://github.com/shinyorg/mauiplatforms/issues" target="_blank" rel="noopener noreferrer">let me know</a>.
