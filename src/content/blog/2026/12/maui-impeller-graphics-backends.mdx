@@ -6,6 +6,8 @@ heroImage: '../../../../assets/maui-impeller-graphics-hero.svg'
 tags: ['Shiny', '.NET', '.NET MAUI', 'Impeller', 'Flutter', 'Skia', 'WebAssembly', 'macOS', 'iOS', 'Android', 'Linux']
 ---
 
+> **Try it right now in your browser:** the <a href="https://shinyorg.github.io/mauiplatforms/" target="_blank" rel="noopener noreferrer"><strong>playground</strong></a> runs the same .NET MAUI gallery as HTML elements, Skia, <a href="https://shinyorg.github.io/mauiplatforms/graphics/" target="_blank" rel="noopener noreferrer">Microsoft.Maui.Graphics</a> and <a href="https://shinyorg.github.io/mauiplatforms/impeller/" target="_blank" rel="noopener noreferrer">Impeller</a>. Flip between them with the "Rendered with" switch at the top.
+
 Two days ago I wrote about <a href="/blog/2026/12/maui-skia-backend" target="_blank" rel="noopener noreferrer">.NET MAUI drawn by Skia</a>. Once MAUI draws everything itself, the part that actually puts pixels on the screen turns out to be pretty small. The scene tree, layout, input, focus, accessibility, HarfBuzz text and the handlers don't care what's underneath.
 
 So naturally I had to ask: what else could sit underneath?
@@ -60,7 +62,7 @@ This is my favourite part. The web galleries are the same MAUI app drawn four di
 - <a href="https://shinyorg.github.io/mauiplatforms/" target="_blank" rel="noopener noreferrer">DOM</a>: real HTML elements
 - <a href="https://shinyorg.github.io/mauiplatforms/skia/" target="_blank" rel="noopener noreferrer">Skia</a>: Skia on WebGPU
 - <a href="https://shinyorg.github.io/mauiplatforms/graphics/" target="_blank" rel="noopener noreferrer">Graphics</a>: Microsoft.Maui.Graphics on Canvas 2D
-- <a href="https://shinyorg.github.io/mauiplatforms/impeller/" target="_blank" rel="noopener noreferrer">Impeller</a>: Flutter's Impeller on WebGL2 (this one goes live with the first Impeller preview release)
+- <a href="https://shinyorg.github.io/mauiplatforms/impeller/" target="_blank" rel="noopener noreferrer">Impeller</a>: Flutter's Impeller on WebGL2
 
 ## The MAUI Web Runner: bring your own app
 
@@ -129,6 +131,6 @@ The other hosts look the same: `MacImpellerApplication`, `IosImpellerApplication
 
 ## Where things stand
 
-Both are **previews**, and neither is on NuGet yet. **The first preview packages are coming**, each on its own release schedule apart from the web, tvOS and Skia packages. Until then, the playground, the runner and the <a href="https://github.com/shinyorg/mauiplatforms/tree/main/samples" target="_blank" rel="noopener noreferrer">sample heads</a> are the way to play with them.
+Both are **previews**. **Impeller's preview packages are on NuGet** (<a href="https://www.nuget.org/packages/Platform.Maui.Impeller" target="_blank" rel="noopener noreferrer">Platform.Maui.Impeller</a> and its host packages), and Microsoft.Maui.Graphics' first packages are coming. Each is released on its own schedule apart from the web, tvOS and Skia packages. Alongside the packages, the playground, the runner and the <a href="https://github.com/shinyorg/mauiplatforms/tree/main/samples" target="_blank" rel="noopener noreferrer">sample heads</a> are the way to play with them.
 
 It's all on GitHub at <a href="https://github.com/shinyorg/mauiplatforms" target="_blank" rel="noopener noreferrer">shinyorg/mauiplatforms</a>. Go flip that Rendered with switch, throw your APK at the runner, and if something draws wrong (or doesn't draw at all), <a href="https://github.com/shinyorg/mauiplatforms/issues" target="_blank" rel="noopener noreferrer">let me know</a>.
