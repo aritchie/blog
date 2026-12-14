@@ -1,0 +1,391 @@
+---
+/*
+  Christmas, December only. The inline script in BaseHead.astro adds
+  `season-christmas` to <html> before first paint when the reader's clock says
+  December (or the URL has ?season=christmas), so everything here is keyed off
+  that class and costs nothing the rest of the year.
+
+  - The palette swaps to red / gold / green. Since the aurora, the logo ring
+    and every highlight read --grad and --motion-*, they all follow.
+  - The logo wears a Santa hat.
+  - A string of twinkling lights hangs under the header bar.
+  - Light snow drifts down the page. It's drawn on a canvas that never takes
+    pointer events, it stops while the tab is hidden, and readers who prefer
+    reduced motion don't get it at all.
+*/
+---
+
+<script>
+	const root = document.documentElement;
+	const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+	function startSnow() {
+		const canvas = document.createElement('canvas');
+		canvas.className = 'snowfall';
+		canvas.setAttribute('aria-hidden', 'true');
+		const ctx = canvas.getContext('2d');
+		if (!ctx) return;
+		document.body.append(canvas);
+
+		type Flake = { x: number; y: number; r: number; vy: number; sway: number; phase: number; alpha: number };
+		let flakes: Flake[] = [];
+		let width = 0;
+		let height = 0;
+		let colour = '#ffffff';
+
+		const makeFlake = (anywhere: boolean): Flake => {
+			const r = 0.8 + Math.random() * 2.2;
+			return {
+				x: Math.random() * width,
+				y: anywhere ? Math.random() * height : -r * 2,
+				r,
+				// bigger flakes are "closer", so they fall faster
+				vy: 12 + r * 14 + Math.random() * 10,
+				sway: 8 + Math.random() * 18,
+				phase: Math.random() * Math.PI * 2,
+				alpha: 0.35 + Math.random() * 0.5,
+			};
+		};
+
+		const resize = () => {
+			const dpr = Math.min(window.devicePixelRatio || 1, 2);
+			width = window.innerWidth;
+			height = window.innerHeight;
+			canvas.width = Math.round(width * dpr);
+			canvas.height = Math.round(height * dpr);
+			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+			// sparse on purpose: this is a reading site
+			const count = Math.min(110, Math.round((width * height) / 16000));
+			flakes = flakes.slice(0, count);
+			while (flakes.length < count) flakes.push(makeFlake(true));
+		};
+
+		const readColour = () => {
+			colour = getComputedStyle(root).getPropertyValue('--snow').trim() || '#ffffff';
+		};
+
+		let raf = 0;
+		let last = performance.now();
+		const frame = (now: number) => {
+			raf = requestAnimationFrame(frame);
+			const dt = Math.min((now - last) / 1000, 0.05);
+			last = now;
+			const t = now / 1000;
+
+			ctx.clearRect(0, 0, width, height);
+			ctx.fillStyle = colour;
+			for (const f of flakes) {
+				f.y += f.vy * dt;
+				const x = f.x + Math.sin(t * 0.6 + f.phase) * f.sway;
+				ctx.globalAlpha = f.alpha;
+				ctx.beginPath();
+				ctx.arc(x, f.y, f.r, 0, Math.PI * 2);
+				ctx.fill();
+			}
+			// recycle anything that fell off the bottom back to the top
+			flakes = flakes.map((f) => (f.y - f.r > height ? makeFlake(false) : f));
+		};
+
+		const run = () => {
+			cancelAnimationFrame(raf);
+			const on = !reduced.matches && !document.hidden;
+			canvas.hidden = !on;
+			if (on) {
+				last = performance.now();
+				raf = requestAnimationFrame(frame);
+			}
+		};
+
+		readColour();
+		resize();
+		run();
+
+		window.addEventListener('resize', resize);
+		document.addEventListener('visibilitychange', run);
+		reduced.addEventListener('change', run);
+		new MutationObserver(readColour).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+		window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColour);
+	}
+
+	/*
+	  A string of fairy lights swagged along the bottom of the header pill.
+	  Built here rather than in Header.astro so that all the seasonal code lives
+	  in one place, and rebuilt on resize so the swags keep their length.
+	*/
+	const SVG_NS = 'http://www.w3.org/2000/svg';
+	const BULB_COLOURS = ['#ff3b4e', '#ffc93c', '#2ed47a', '#3ba7ff'];
+	const SWAG = 64; // target px between hanging points
+	const WIRE_TOP = 3;
+	const WIRE_CTRL = 22; // quadratic control y: the swag bottoms out around y = 12.5
+	const BULB_T = [0.3, 0.7]; // where along each swag a bulb hangs
+
+	const svgEl = (name: string, attrs: Record<string, string | number>) => {
+		const el = document.createElementNS(SVG_NS, name);
+		for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, String(value));
+		return el;
+	};
+
+	function startLights() {
+		const bar = document.querySelector<HTMLElement>('[data-site-header] .bar');
+		if (!bar) return;
+
+		const strand = document.createElement('div');
+		strand.className = 'xmas-lights';
+		strand.setAttribute('aria-hidden', 'true');
+		const svg = svgEl('svg', { class: 'xmas-lights-svg', height: 40 }) as SVGSVGElement;
+		strand.append(svg);
+		bar.after(strand);
+
+		let built = 0;
+		const build = () => {
+			const width = Math.round(svg.getBoundingClientRect().width);
+			if (width === built || width < SWAG) return;
+			built = width;
+			svg.setAttribute('viewBox', `0 0 ${width} 40`);
+			svg.replaceChildren();
+
+			const swags = Math.max(1, Math.round(width / SWAG));
+			const len = width / swags;
+			const wireY = (t: number) =>
+				(1 - t) ** 2 * WIRE_TOP + 2 * t * (1 - t) * WIRE_CTRL + t ** 2 * WIRE_TOP;
+
+			const d = Array.from({ length: swags }, (_, s) => {
+				const x0 = s * len;
+				return `${s === 0 ? `M${x0} ${WIRE_TOP}` : ''} Q${x0 + len / 2} ${WIRE_CTRL} ${x0 + len} ${WIRE_TOP}`;
+			}).join(' ');
+			svg.append(svgEl('path', { class: 'xmas-wire', d }));
+
+			const bulbs = Array.from({ length: swags }, (_, s) => BULB_T.map((t) => ({ s, t }))).flat();
+			bulbs.forEach(({ s, t }, i) => {
+				const x = s * len + t * len;
+				const y = wireY(t);
+				// lean with the wire a little, the way real ones do
+				const slope = (2 * (1 - 2 * t) * (WIRE_CTRL - WIRE_TOP)) / len;
+				const lean = ((Math.atan(slope) * 180) / Math.PI) * 0.6;
+				const colour = BULB_COLOURS[i % BULB_COLOURS.length];
+
+				const g = svgEl('g', {
+					class: 'xmas-bulb',
+					transform: `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${lean.toFixed(1)})`,
+					style: `--bulb:${colour};--k:${i % BULB_COLOURS.length};--sway:${(i % 3) * 0.4}s`,
+				});
+				const swing = svgEl('g', { class: 'xmas-bulb-swing' });
+				swing.append(
+					svgEl('circle', { class: 'xmas-glow', cx: 0, cy: 10, r: 8 }),
+					svgEl('rect', { class: 'xmas-socket', x: -2.2, y: -0.5, width: 4.4, height: 4.5, rx: 1 }),
+					svgEl('path', {
+						class: 'xmas-glass',
+						d: 'M0 3.5C3.4 3.5 4.3 7.6 4 10C3.6 13 1.7 15.2 0 15.2S-3.6 13-4 10C-4.3 7.6-3.4 3.5 0 3.5Z',
+					}),
+					svgEl('ellipse', { class: 'xmas-shine', cx: -1.4, cy: 8, rx: 0.9, ry: 1.9 }),
+				);
+				g.append(swing);
+				svg.append(g);
+			});
+		};
+
+		build();
+		new ResizeObserver(build).observe(strand);
+	}
+
+	if (root.classList.contains('season-christmas')) {
+		startSnow();
+		startLights();
+	}
+</script>
+
+<style is:global>
+	/* ---------------------------------------------------------- palette */
+	/* Each block sets the same variables so the light one can never leak into dark. */
+	:root.season-christmas {
+		--accent: #c41230;
+		--accent-dark: #8f0b20;
+		--accent-2: #1f7a4d;
+		--accent-3: #c9940f;
+		--accent-soft: rgba(196, 18, 48, 0.1);
+		--on-accent: #ffffff;
+		--grad: linear-gradient(110deg, #b3122e 0%, #d8402f 38%, #d4a017 68%, #1f7a4d 100%);
+
+		--motion-a: #1f9d62;
+		--motion-b: #e23a4e;
+		--motion-c: #f2c14e;
+		--snow: #9fb4cc;
+	}
+
+	:root.season-christmas[data-theme='dark'] {
+		--accent: #ff6b7d;
+		--accent-dark: #ffb3bd;
+		--accent-2: #5fd39a;
+		--accent-3: #f5cf6b;
+		--accent-soft: rgba(255, 107, 125, 0.14);
+		--on-accent: #0b0a14;
+		--grad: linear-gradient(110deg, #ff6b7d 0%, #ff9a6b 38%, #f5cf6b 68%, #5fd39a 100%);
+
+		--motion-a: #1c8f5a;
+		--motion-b: #c8283f;
+		--motion-c: #e0a83a;
+		--snow: #ffffff;
+	}
+
+	@media (prefers-color-scheme: dark) {
+		:root.season-christmas:not([data-theme='light']) {
+			--accent: #ff6b7d;
+			--accent-dark: #ffb3bd;
+			--accent-2: #5fd39a;
+			--accent-3: #f5cf6b;
+			--accent-soft: rgba(255, 107, 125, 0.14);
+			--on-accent: #0b0a14;
+			--grad: linear-gradient(110deg, #ff6b7d 0%, #ff9a6b 38%, #f5cf6b 68%, #5fd39a 100%);
+
+			--motion-a: #1c8f5a;
+			--motion-b: #c8283f;
+			--motion-c: #e0a83a;
+			--snow: #ffffff;
+		}
+	}
+
+	/* ------------------------------------------------------------ snow */
+	.snowfall {
+		position: fixed;
+		inset: 0;
+		width: 100vw;
+		height: 100vh;
+		z-index: 60;
+		pointer-events: none;
+	}
+	.snowfall[hidden] {
+		display: none;
+	}
+
+	/* ------------------------------------------------- hat on the logo */
+	.season-christmas .brand-mark::after {
+		content: '';
+		position: absolute;
+		top: -13px;
+		right: -9px;
+		width: 28px;
+		height: 24px;
+		transform: rotate(18deg);
+		pointer-events: none;
+		background: no-repeat center / contain
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 24'%3E%3Cpath d='M3 19 C6 9 12 3 19 3 C22 3 24 6 24 10 L21 9 C19 12 19 16 21 19 Z' fill='%23d0142f'/%3E%3Cpath d='M19 3 C22 3 24 6 24 10 L21 9 C20 6 19 4 19 3 Z' fill='%23a10e24'/%3E%3Crect x='1' y='17' width='22' height='6' rx='3' fill='%23ffffff'/%3E%3Ccircle cx='23.5' cy='11' r='3.2' fill='%23ffffff'/%3E%3C/svg%3E");
+		filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
+	}
+
+	/* ---------------------------------------------- lights under the bar */
+	.xmas-lights {
+		position: relative;
+		width: min(1200px, 100%);
+		height: 0;
+		margin: 0 auto;
+		pointer-events: none;
+		/* holds still across page transitions, like the bar it hangs from */
+		view-transition-name: xmas-lights;
+		animation: xmas-lights-in 0.9s 0.5s var(--ease-out) both;
+		transition: opacity 0.25s ease;
+		--wire: #23402f;
+	}
+	:root[data-theme='dark'] .xmas-lights {
+		--wire: #5d7d68;
+	}
+	@media (prefers-color-scheme: dark) {
+		:root:not([data-theme='light']) .xmas-lights {
+			--wire: #5d7d68;
+		}
+	}
+	.vt-nav .xmas-lights {
+		animation: none;
+	}
+	@keyframes xmas-lights-in {
+		from {
+			opacity: 0;
+			transform: translateY(-8px);
+		}
+	}
+	/* the mobile menu drops down from the bar: get out of its way */
+	[data-site-header]:has(.nav-menu.active) .xmas-lights {
+		opacity: 0;
+	}
+
+	.xmas-lights-svg {
+		position: absolute;
+		/* tuck the wire just under the pill's bottom edge, clear of the rounded ends */
+		top: -3px;
+		left: 30px;
+		right: 30px;
+		width: calc(100% - 60px);
+		overflow: visible;
+	}
+	.xmas-wire {
+		fill: none;
+		stroke: var(--wire);
+		stroke-width: 1.4;
+		stroke-linecap: round;
+	}
+	.xmas-socket {
+		fill: var(--wire);
+	}
+	.xmas-glass {
+		fill: var(--bulb);
+	}
+	.xmas-shine {
+		fill: #ffffff;
+		opacity: 0.55;
+	}
+	.xmas-glow {
+		fill: var(--bulb);
+		filter: blur(4px);
+		opacity: 0.7;
+	}
+
+	/* Each colour takes its turn (a classic four-step chase), with a gentle swing */
+	@media (prefers-reduced-motion: no-preference) {
+		.xmas-glass {
+			animation: xmas-glass 2.4s ease-in-out infinite;
+			animation-delay: calc(var(--k) * 0.6s);
+		}
+		.xmas-glow {
+			animation: xmas-glow 2.4s ease-in-out infinite;
+			animation-delay: calc(var(--k) * 0.6s);
+		}
+		.xmas-bulb-swing {
+			transform-origin: 0 0;
+			animation: xmas-swing 3.2s ease-in-out infinite alternate;
+			animation-delay: calc(var(--sway) * -1);
+		}
+	}
+	@keyframes xmas-glass {
+		0%,
+		100% {
+			opacity: 1;
+		}
+		50% {
+			opacity: 0.45;
+		}
+	}
+	@keyframes xmas-glow {
+		0%,
+		100% {
+			opacity: 0.85;
+		}
+		50% {
+			opacity: 0;
+		}
+	}
+	@keyframes xmas-swing {
+		from {
+			transform: rotate(-5deg);
+		}
+		to {
+			transform: rotate(5deg);
+		}
+	}
+
+	@media print {
+		.xmas-lights,
+		.snowfall,
+		.season-christmas .brand-mark::after {
+			display: none;
+		}
+	}
+</style>
