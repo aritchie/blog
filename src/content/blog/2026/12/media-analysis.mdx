@@ -1,0 +1,217 @@
+---
+title: 'Teaching the Video Player to See and Hear'
+description: 'Frame analyzers used to belong to the camera. Now the same barcode, OCR, face, motion, document and AI analyzers run over a playing video, audio analyzers listen to the microphone or the soundtrack, and speech captions fall out of it. Here is how it works in Shiny Controls, what ships today, and a pile of ideas for where it goes next.'
+pubDate: 'Dec 15 2026'
+heroImage: '../../../../assets/media-analysis-hero.svg'
+tags: ['Shiny', '.NET MAUI', 'Blazor', 'Controls', 'AI']
+---
+
+import NugetPackages from '../../../../components/NugetPackages.astro';
+
+Here's something that bugged me for a while. Shiny's `CameraView` could already read a barcode, a passport, a
+receipt or a face. Point the camera at it, an analyzer tells you what it sees. Nice.
+
+Then someone asked: "can it read the barcode in this video?" And the honest answer was no. The analyzers were welded
+to the camera. A `PassportAnalyzer` could read a passport held up to the lens, but not the exact same passport in a
+recording of someone holding it up to the lens. That's silly. Pixels are pixels.
+
+So I pulled the analyzers out of the camera, gave them their own packages, and taught `MediaElement` to feed them.
+And while I was in there, I added the other half: **audio analyzers**, which listen to whatever the control hears.
+
+<NugetPackages
+  title="Where this lives"
+  packages={[
+    { id: 'Shiny.Maui.Controls.Analysis', desc: 'The MAUI analysis pipeline, FrameAnalyzer/AudioAnalyzer base classes, the overlay and CaptionView.' },
+    { id: 'Shiny.Blazor.Controls.Analysis', desc: 'The browser pipeline: canvas frames, the AudioWorklet tap and CaptionView.' },
+    { id: 'Shiny.Maui.Controls.Analysis.Barcode', desc: 'Barcodes on Vision, ML Kit and ZXing, plus the long-range engine.' },
+    { id: 'Shiny.Maui.Controls.Analysis.Ocr', desc: 'Text recognition on Vision, ML Kit and Windows.Media.Ocr.' },
+    { id: 'Shiny.Maui.Controls.Analysis.Face', desc: 'Faces with landmarks, and face masks that follow them.' },
+    { id: 'Shiny.Maui.Controls.Analysis.Motion', desc: 'Managed motion detection that runs everywhere.' },
+    { id: 'Shiny.Maui.Controls.Analysis.Documents', desc: 'Credit cards, licences, passports, health cards, receipts, invoices, business cards.' },
+    { id: 'Shiny.Maui.Controls.Analysis.Ai', desc: 'AI document extraction, photo stylizing, and Apple on-device Foundation Models.' }
+  ]}
+/>
+
+## Same analyzer, different source
+
+The idea is dead simple. An analyzer gets assigned to a control and fed what that control sees or hears. The control
+doesn't matter:
+
+| | `CameraView` | `MediaElement` |
+|---|---|---|
+| `Analyzer` | camera frames | decoded video frames |
+| `AudioAnalyzer` | the microphone | the audio being played |
+| `Scan()` | arms the analyzer | arms the analyzer |
+
+Which means this:
+
+```xml
+<camera:CameraView x:Name="Camera">
+    <camera:OcrAnalyzer TextRecognized="OnText" />
+</camera:CameraView>
+```
+
+and this:
+
+```xml
+<media:MediaElement x:Name="Player" Source="lecture.mp4">
+    <media:OcrAnalyzer TextRecognized="OnText" />
+</media:MediaElement>
+```
+
+are the same analyzer doing the same job. The second one reads the slides out of a recorded lecture.
+
+Video brought a few problems a camera never has, and those were the fun part. A video can be **paused**, so a paused
+frame gets analyzed once instead of thirty times a second for nothing. A video can be **seeked**, and if you have an
+analyzer that tracks things across frames (motion detection compares against the last frame; the long-range barcode
+reader votes across frames) a seek looks like the whole world teleported. So a seek clears the boxes and tells every
+analyzer `OnDiscontinuity()` first, and they reset. And every frame's `Timestamp` is the **media position**, so
+"the barcode showed up at 2:14" is something you can actually know.
+
+## What's in the box
+
+This is what ships today:
+
+- **Barcodes.** Apple Vision, ML Kit, ZXing.Net on Windows. Plus `Mode="LongRange"`, which swaps in my own engine
+  for the hard cases: tiny, blurry codes at a distance, read with sub-pixel scanlines and voting across frames, and on
+  a camera it'll zoom in by itself.
+- **OCR.** Vision, ML Kit, `Windows.Media.Ocr`. OCR is the expensive bit, so it runs once per frame no matter how many
+  analyzers want text from it.
+- **Faces.** With landmarks, and a `FaceMaskEffect` that pins an image (glasses, a hat, a moustache) to the right spot
+  and tilts with your head.
+- **Motion.** Fully managed, no ML at all, so it runs on everything. Separate boxes for separate movement, and it
+  debounces so one noisy frame doesn't scream "MOTION!".
+- **Documents.** Credit cards, driver's licences (AAMVA), passports (MRZ), health cards, receipts, invoices and
+  business cards, parsed from OCR and accumulated over a few frames before anything gets reported.
+- **AI.** `AiDocumentAnalyzer<T>` takes any `IChatClient` and hands you back a strongly typed `T`.
+
+That last one is the one I'm happiest with, because the naive version is awful. Sending every preview frame to a
+vision model is slow, costs a fortune and burns the battery. So it doesn't. It runs a cheap native "is there a
+document here?" check on every frame, draws the outline live, and only once a document has sat still for a few frames
+(and you've armed it) does it crop that one frame and send it off:
+
+```csharp
+var analyzer = new AiDocumentAnalyzer<Invoice>(chatClient)
+{
+    Prompt = "Extract the vendor, invoice number, due date and line items."
+};
+analyzer.DocumentDetected += (_, e) => Invoice = e.Document;
+Camera.Analyzer = analyzer;
+Camera.Scan();
+```
+
+Hand it a `FoundationModelsChatClient` and on an Apple device it doesn't leave the phone at all. No API key either.
+
+## Then I gave it ears
+
+Audio analyzers are the same idea for sound. The tricky part with audio is that you can't drop it the way you can
+drop video frames. Skip a video frame and nobody notices. Skip 200 ms of audio and the speech recognizer loses a word.
+So audio is queued per analyzer and delivered in order, converted to whatever format the analyzer asked for (16 kHz
+mono by default, which is what recognizers want).
+
+The first real audio analyzer is captions:
+
+```xml
+<Grid>
+    <media:MediaElement x:Name="Player" Source="talk.mp4">
+        <media:MediaElement.AudioAnalyzer>
+            <shiny:SpeechCaptionAnalyzer x:Name="Captions" />
+        </media:MediaElement.AudioAnalyzer>
+    </media:MediaElement>
+    <media:CaptionView Source="{x:Reference Captions}"
+                       Position="{Binding Source={x:Reference Player}, Path=Position}"
+                       VerticalOptions="End" Margin="16,0,16,72" />
+</Grid>
+```
+
+Here's the trick I like. If the platform can decode the file itself (a local file, a bundled asset, a progressive
+download on Android), the analyzer doesn't wait for playback. It reads the **whole file** up front and transcribes
+it, way faster than real time. Every caption knows when it was spoken, so `CaptionView` just lines them up with the
+player's position, seeks and all. For a live stream or the camera's microphone it falls back to captioning live, a
+phrase at a time.
+
+On Apple it uses the on-device recognizer with word timings, on Android 13+ the platform one, and anywhere else, Blazor
+included, any Shiny.Speech provider: Azure, OpenAI, ElevenLabs or Whisper. When I'm done, `ToWebVtt()` gives me a
+subtitle file.
+
+## Blazor too
+
+The Blazor `CameraView` and `MediaElement` take the same `Analyzer` and `AudioAnalyzer`. The browser gets frames
+from a canvas (barcodes through the browser's `BarcodeDetector`, plus the document presence check that powers the AI
+scanner) and audio from an AudioWorklet:
+
+```razor
+<MediaElement Source="media/talk.mp4"
+              Analyzer="@analyzer"
+              AudioAnalyzer="@captions"
+              OnPositionChanged="p => position = p">
+    <CaptionView Source="@captions" Position="@position" />
+</MediaElement>
+```
+
+The usual web caveat applies: remote media needs CORS.
+
+## Rolling your own
+
+This is really the point of the whole thing. The base classes handle the boring bits (UI-thread events, enable and
+disable, scan windows, arming) and the pipeline makes sure a slow analyzer can't stall the camera or the player: one
+frame in flight per analyzer, and the rest get dropped while it's busy. A volume meter is about ten lines:
+
+```csharp
+public class LevelMeter : AudioAnalyzer
+{
+    public override string Id => "level";
+    public override AudioAnalysisFormat Format => AudioAnalysisFormat.Native;
+    public double Level { get; private set; }
+
+    public override ValueTask AnalyzeAsync(AudioFrame frame, CancellationToken ct)
+    {
+        var rms = frame.GetRms();
+        this.Raise(() => this.Level = rms);
+        return ValueTask.CompletedTask;
+    }
+}
+```
+
+Need only five passes a second? Override `WantsFrame()`. It gets asked before the platform even builds the frame,
+which on Apple saves copying 8 MB of pixels thirty times a second just to throw them away.
+
+## Where I could take this
+
+Now for the bit where I think out loud. **None of this exists yet.** It's what the pipeline was built to make easy,
+and I'd like to know which ones you'd use.
+
+**Eyes**
+
+- **Bring your own model.** An ONNX Runtime / Core ML / TFLite analyzer: drop in a YOLO model and get boxes on the
+  overlay.
+- **Pose and hands.** Vision and ML Kit both do it already; skeletons on the overlay are a short hop.
+- **Segmentation.** Cut the person out of the background for a live blur or a green screen.
+- **Chapters.** Spot the scene cuts in a video and generate chapters and thumbnails automatically.
+- **Licence plates and signs.** The OCR scan window already handles small, far-away text. A plate parser on top is
+  most of the way there.
+
+**Ears**
+
+- **Sound events.** "That was glass breaking." "That's the smoke alarm." "The baby's awake." A YAMNet-style
+  classifier.
+- **Keyword spotting.** Do something when a phrase is said, without transcribing everything.
+- **Loudness and silence.** Proper LUFS metering, and "skip the silent bits" for recorded talks.
+- **Beat detection.** Drive Keyframe animations off the music. Yes, a dancing UI.
+- **Who said what.** Speaker diarization and language detection for captions.
+- **Translated captions.** Push each caption through an `IChatClient` and show it in the viewer's language.
+
+**Eyes and ears together**
+
+This is the one I keep coming back to. Captions and OCR results both carry the media time. So you could index
+everything said **and** everything shown in a video, search it, and jump straight to the moment. "When did they show
+the slide about pricing?" And throw the transcript plus a few key frames at a model and you've got meeting notes.
+
+**More places**
+
+Video frames and audio on **Windows** (Media Foundation) and **Linux** (GStreamer) for `MediaElement`, and OCR and face
+detection in the **browser**, which has no built-in engine for them today.
+
+If one of these would save you a week, or you've got an analyzer idea I haven't thought of, come tell me on
+[GitHub](https://github.com/shinyorg/controls/issues/new/choose). The docs for everything above are on
+[shinylib.net](https://shinylib.net/controls/mediaelement/analysis/).
