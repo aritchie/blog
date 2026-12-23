@@ -11,7 +11,8 @@ export type TalkFormat =
 	| 'Live stream'
 	| 'User group'
 	| 'Podcast'
-	| 'Workshop';
+	| 'Workshop'
+	| 'Video';
 
 export interface Talk {
 	/** Where it happened */
@@ -34,6 +35,7 @@ export const FORMATS: TalkFormat[] = [
 	'User group',
 	'Podcast',
 	'Workshop',
+	'Video',
 ];
 
 /** What I'm usually asked to talk about. */
@@ -49,6 +51,13 @@ export const TOPICS = [
 ];
 
 export const TALKS: Talk[] = [
+	{
+		event: '.NET',
+		title: 'Can You Run a .NET MAUI App in a Browser Without Rewriting It?',
+		date: '2026-12-23',
+		format: 'Video',
+		links: [{ label: 'YouTube', href: 'https://www.youtube.com/watch?v=wkpGBgaOCo8' }],
+	},
 	{
 		event: '.NET Community Standup',
 		date: '2026-03-25',
@@ -241,6 +250,30 @@ export function talksByYear(talks: Talk[] = TALKS) {
 		years.set(year, [...(years.get(year) ?? []), talk]);
 	}
 	return [...years.entries()].map(([year, items]) => ({ year, items }));
+}
+
+/**
+ * The YouTube video behind a talk's links, if there is one: its id and the
+ * start offset in seconds (from `t=`). Playlists have no single video, so they
+ * don't count.
+ */
+export function youtubeVideo(talk: Talk): { id: string; start: number } | undefined {
+	const parsed = (talk.links ?? [])
+		.map((link) => URL.canParse(link.href) ? new URL(link.href) : undefined)
+		.filter((url): url is URL => url !== undefined)
+		.map((url) => {
+			const host = url.hostname.replace(/^www\./, '');
+			const id =
+				host === 'youtu.be'
+					? url.pathname.slice(1)
+					: host === 'youtube.com' && url.pathname === '/watch'
+						? url.searchParams.get('v')
+						: null;
+			const start = Number.parseInt(url.searchParams.get('t') ?? '0', 10);
+			return { id, start: Number.isFinite(start) ? start : 0 };
+		})
+		.find((video): video is { id: string; start: number } => !!video.id);
+	return parsed;
 }
 
 export const TOTAL_TALKS = TALKS.length;

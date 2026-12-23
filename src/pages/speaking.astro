@@ -11,6 +11,7 @@ import {
 	TOPICS,
 	TOTAL_TALKS,
 	talksByYear,
+	youtubeVideo,
 } from '../data/talks';
 
 const title = 'Speaking';
@@ -165,14 +166,18 @@ const formatDate = (iso: string, monthOnly?: boolean) =>
 						<section class="year" data-year aria-label={`Talks from ${year}`}>
 							<h3 class="year-marker" data-reveal>{year}</h3>
 							<ol class="timeline" role="list">
-								{items.map((talk) => (
+								{items.map((talk) => {
+									const video = youtubeVideo(talk);
+									const name = talk.title ?? talk.event;
+									return (
 									<li
 										data-reveal
-										class="entry"
+										class:list={['entry', { 'entry--video': video }]}
 										data-talk
 										data-format={talk.format}
 									>
 										<article>
+											<div class="entry-body">
 											<div class="entry-meta">
 												<time datetime={talk.date}>{formatDate(talk.date, talk.monthOnly)}</time>
 												<span class="format" data-format-badge={talk.format}>
@@ -203,9 +208,37 @@ const formatDate = (iso: string, monthOnly?: boolean) =>
 													))}
 												</div>
 											)}
+											</div>
+											{video && (
+												<div class="entry-video">
+													<button
+														type="button"
+														class="video-thumb"
+														data-video={video.id}
+														data-start={video.start}
+														data-title={name}
+														aria-label={`Play ${name}`}
+													>
+														<img
+															src={`https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`}
+															alt=""
+															width="320"
+															height="180"
+															loading="lazy"
+															decoding="async"
+														/>
+														<span class="video-play" aria-hidden="true">
+															<svg viewBox="0 0 24 24" focusable="false">
+																<path d="M8 5.5v13l10.5-6.5Z" fill="currentColor" />
+															</svg>
+														</span>
+													</button>
+												</div>
+											)}
 										</article>
 									</li>
-								))}
+									);
+								})}
 							</ol>
 						</section>
 					))
@@ -265,6 +298,24 @@ const formatDate = (iso: string, monthOnly?: boolean) =>
 			});
 
 			apply();
+
+			// click-to-play: nothing from YouTube loads but the thumbnail until asked for
+			for (const thumb of document.querySelectorAll<HTMLButtonElement>('.video-thumb')) {
+				thumb.addEventListener('click', () => {
+					const { video, start, title } = thumb.dataset;
+					const params = new URLSearchParams({ autoplay: '1', rel: '0' });
+					if (start && start !== '0') params.set('start', start);
+					const frame = document.createElement('iframe');
+					frame.src = `https://www.youtube-nocookie.com/embed/${video}?${params}`;
+					frame.title = title ?? 'YouTube video';
+					frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+					frame.allowFullscreen = true;
+					frame.referrerPolicy = 'strict-origin-when-cross-origin';
+					thumb.closest('.entry')?.classList.add('is-playing');
+					thumb.replaceWith(frame);
+					frame.focus();
+				});
+			}
 		</script>
 
 		<style>
@@ -606,6 +657,89 @@ const formatDate = (iso: string, monthOnly?: boolean) =>
 			.entry:hover article {
 				transform: translateX(4px);
 			}
+			.entry--video article {
+				display: grid;
+				gap: 0.9rem 1.5rem;
+			}
+			@media (min-width: 640px) {
+				.entry--video article {
+					grid-template-columns: minmax(0, 1fr) 13.5rem;
+					align-items: start;
+				}
+				.entry--video.is-playing article {
+					grid-template-columns: minmax(0, 1fr);
+				}
+			}
+			/* the player gets the whole row once it's playing, so don't nudge it on hover */
+			.entry.is-playing:hover article {
+				transform: none;
+			}
+			.entry-video {
+				aspect-ratio: 16 / 9;
+				overflow: hidden;
+				background: rgba(var(--gray-light), 50%);
+				border: 1px solid var(--border);
+				border-radius: 14px;
+				box-shadow: var(--box-shadow);
+			}
+			.entry-video :global(iframe) {
+				display: block;
+				width: 100%;
+				height: 100%;
+				border: 0;
+			}
+			.video-thumb {
+				position: relative;
+				display: block;
+				width: 100%;
+				height: 100%;
+				padding: 0;
+				border: 0;
+				background: none;
+				cursor: pointer;
+			}
+			.video-thumb img {
+				display: block;
+				width: 100%;
+				height: 100%;
+				margin: 0;
+				object-fit: cover;
+				border-radius: 0;
+				transition: transform 0.6s var(--ease-out);
+			}
+			.video-play {
+				position: absolute;
+				inset: 0;
+				display: grid;
+				place-items: center;
+				background: linear-gradient(180deg, transparent 40%, rgba(0, 0, 0, 0.35));
+				transition: background-color 0.3s ease;
+			}
+			.video-play svg {
+				width: 2.6rem;
+				height: 2.6rem;
+				padding: 0.55rem 0.5rem 0.55rem 0.65rem;
+				color: #fff;
+				background: rgba(14, 12, 26, 0.7);
+				border-radius: 50%;
+				backdrop-filter: blur(6px);
+				transition:
+					transform 0.4s var(--ease-spring),
+					background-color 0.2s ease;
+			}
+			.video-thumb:hover img,
+			.video-thumb:focus-visible img {
+				transform: scale(1.05);
+			}
+			.video-thumb:hover .video-play svg,
+			.video-thumb:focus-visible .video-play svg {
+				transform: scale(1.12);
+				background: #d93025;
+			}
+			.video-thumb:focus-visible {
+				outline: 2px solid var(--accent);
+				outline-offset: -2px;
+			}
 			.entry-meta {
 				display: flex;
 				flex-wrap: wrap;
@@ -657,6 +791,9 @@ const formatDate = (iso: string, monthOnly?: boolean) =>
 			}
 			.format[data-format-badge='Workshop'] {
 				--tone: #0ea5b7;
+			}
+			.format[data-format-badge='Video'] {
+				--tone: #d93025;
 			}
 			.entry h4 {
 				margin: 0;
