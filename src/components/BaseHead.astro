@@ -151,6 +151,9 @@ const { title, description, image = FallbackImage } = Astro.props;
 <meta property="twitter:description" content={description} />
 <meta property="twitter:image" content={new URL(image.src, Astro.url)} />
 
+<!-- Live chat and visitor tracking (bizsites: the "allanritchie.com" external site) -->
+<script is:inline defer src="https://shinysoft.biz/api/chat/widget.js?site=allanritchie.com"></script>
+
 <!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=UA-134251257-1"></script>
 <script>
