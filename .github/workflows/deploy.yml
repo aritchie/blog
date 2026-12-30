@@ -19,11 +19,8 @@ permissions:
   id-token: write
 
 jobs:
-  # On the self-hosted Mac (acrmacbuild): GitHub's hosted runners kept leaving these jobs queued. The runner is
-  # registered to this repo - a personal repo can't use the ShinySoftware or shinyorg runners - and the Pages upload
-  # needs GNU tar there (brew install gnu-tar), which upload-pages-artifact calls as gtar on macOS.
   build:
-    runs-on: [self-hosted, macOS, ARM64]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - name: Install, build, and upload your site
@@ -32,7 +29,7 @@ jobs:
   deploy:
     if: ${{ github.ref == 'refs/heads/master'}}
     needs: build
-    runs-on: [self-hosted, macOS, ARM64]
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
