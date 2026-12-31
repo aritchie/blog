@@ -19,8 +19,9 @@ permissions:
   id-token: write
 
 jobs:
+  # RunnerRunner Linux Docker runner on Unraid (one-job container per run).
   build:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, rr-linux-docker]
     steps:
       - uses: actions/checkout@v7
       - name: Install, build, and upload your site
@@ -29,7 +30,7 @@ jobs:
   deploy:
     if: ${{ github.ref == 'refs/heads/master'}}
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, rr-linux-docker]
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
