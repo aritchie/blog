@@ -1,0 +1,69 @@
+---
+title: "Looking Ahead to 2027 - What's on the Bench"
+description: "2026 was the year of building a lot. 2027 is about finishing it: a calmer DocumentDb, MAUI's Skia, Impeller and Web backends out of preview, and a proper launch for libraries that already shipped quietly: Shiny.Actors, EF Core extensions and ASP.NET extensions."
+pubDate: 'Dec 31 2026'
+heroImage: '../../../../assets/looking-ahead-2027-hero.svg'
+tags: ['Shiny', '.NET', '.NET MAUI', 'Open Source', 'Roadmap']
+---
+
+<a href="/blog/2026/12/year-in-review-2026" target="_blank" rel="noopener noreferrer">2026 was about building</a>. I want 2027 to be about *finishing*: taking what already works and making it something you can rely on in production without watching my commit feed.
+
+None of this is a promise with a date on it. It's what's on my bench, roughly in the order I care about it.
+
+## 1. Stability first
+
+DocumentDb shipped thirteen major versions in six months. That was the right call while the shape was still settling. It isn't the right call anymore.
+
+- **Fewer, larger majors.** Breaking changes get batched and announced ahead of time, not shipped on a Tuesday.
+- **Release posts go to <a href="https://www.shinylib.net/blog/" target="_blank" rel="noopener noreferrer">shinylib.net</a>.** This blog keeps the stories, experiments and opinion. One canonical home per post means less duplication for you, and for search.
+- **The monorepo is the source of truth.** Every library, the docs and the AI skills now live in one place, each still versioned and released on its own.
+
+## 2. MAUI everywhere a pixel can go
+
+This is the work I'm most excited about.
+
+- **Skia, Impeller and Microsoft.Maui.Graphics backends** move from beta and preview toward something you can ship. <a href="https://github.com/shinyorg/impeller-natives" target="_blank" rel="noopener noreferrer">impeller-natives</a> already builds Flutter's renderer as a standalone library for every target.
+- **MAUI Web** keeps closing the gaps from the <a href="/blog/2026/10/maui-web-shiny-controls" target="_blank" rel="noopener noreferrer">October post</a>: MediaElement, then SkiaSharp views.
+- **Linux** gets the items still open in the Skia backend docs: Wayland, a real GPU path, and WebView and media.
+- **macOS AppKit** keeps improving upstream in <a href="https://github.com/dotnet/maui-labs" target="_blank" rel="noopener noreferrer">dotnet/maui-labs</a>.
+
+## 3. Libraries that are built but not introduced
+
+These are already in the repos and on the docs site, but haven't had their proper launch:
+
+- **<a href="https://www.shinylib.net/actors/" target="_blank" rel="noopener noreferrer">Shiny.Actors</a>**: Orleans-style virtual actors without the ceremony. One process owns its actors, and it runs anywhere .NET runs, including MAUI and Blazor WebAssembly. Remoting works over HTTP or device to device over Hubs.
+- **<a href="https://www.shinylib.net/efcore/" target="_blank" rel="noopener noreferrer">Shiny EF Core Extensions</a>**: spatial, vector and full-text search on SQLite (including iOS and Android), a transactional outbox, temporal history on every provider, and AI tools and MCP over a `DbContext`.
+- **<a href="https://www.shinylib.net/aspnet/" target="_blank" rel="noopener noreferrer">Shiny ASP.NET Extensions</a>**: WebDAV, CalDAV/CardDAV, tus uploads, private NuGet and npm feeds, ACME TLS and tunnels, all AOT-clean.
+
+## 4. The rest of the roadmap
+
+- **AppDeviceBridge after 2.0**: automatic rollback of a bad update, staged rollouts with a kill switch, and delta updates
+- **SwiftDotNet**: per-view reconciliation, which unlocks child injection, enter/leave transitions and animated keyed lists
+- **Media analysis**: more of the <a href="/blog/2026/12/media-analysis" target="_blank" rel="noopener noreferrer">ideas from December</a> turning into analyzers
+- **Speech and AI Conversation**: building on 4.0's on-device Whisper and Parakeet
+
+## 5. Apps
+
+Real apps found more bugs than any sample, so I'm building more of them:
+
+- **Shiny Commander**: a customizable button bar with user commands, and side-by-side file diff
+- **Notcho** and **FileServe** keep shipping
+
+## Talks in 2027
+
+I want to be on more stages in 2027 than I was in 2026. The talks are ready:
+
+- *Shiny: .NET everywhere*
+- *Shiny for Blazor: native power on the web*
+- *.NET MAUI, everywhere a pixel can go*
+- Coming soon: *AI made code cheap: reach and proof are the bottleneck*
+
+If you run a conference, user group or podcast, <a href="/speaking" target="_blank" rel="noopener noreferrer">get in touch</a>. And <a href="https://www.youtube.com/@GoneDotNet" target="_blank" rel="noopener noreferrer">Gone .NET</a> keeps going with Jon every week.
+
+## How you can help
+
+- **Tell me what's broken.** Issues on <a href="https://github.com/shinyorg" target="_blank" rel="noopener noreferrer">GitHub</a> shape this list more than anything.
+- **Try the playgrounds.** <a href="https://shinyorg.github.io/mauiplatforms/" target="_blank" rel="noopener noreferrer">MAUI Web</a>, <a href="https://shinyorg.github.io/controls/" target="_blank" rel="noopener noreferrer">Controls</a> and <a href="https://shinyorg.github.io/shiny/" target="_blank" rel="noopener noreferrer">Shiny Core</a> all run in the browser with nothing to install.
+- **<a href="https://github.com/sponsors/aritchie" target="_blank" rel="noopener noreferrer">Sponsor the work</a>** if Shiny is in something that pays your bills.
+
+Happy New Year. Let's go finish some things.

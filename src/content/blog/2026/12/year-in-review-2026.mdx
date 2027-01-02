@@ -1,0 +1,99 @@
+---
+title: '2026 - The Year Shiny Got Very, Very Big'
+description: 'Fifty-odd posts, around 4,800 commits across 50 repos, a document database that went from v1 to v13 in six months, a 1.0 control suite, an HTTP server, hubs over every radio, three desktop apps and four new ways to run .NET MAUI. Here is the year, month by month, and what I learned building it.'
+pubDate: 'Dec 31 2026'
+heroImage: '../../../../assets/year-in-review-2026-hero.svg'
+tags: ['Shiny', '.NET', '.NET MAUI', 'Open Source', 'Year in Review']
+---
+
+In February I wrote about <a href="/blog/2026/02/opensource-in-age-of-ai" target="_blank" rel="noopener noreferrer">why open source libraries matter more in the age of AI, not less</a>. AI makes code cheap. It doesn't make *correct* code cheap, and it doesn't maintain anything. I spent the rest of the year testing that idea, and I ended up shipping more than in any year since Shiny started.
+
+Some numbers first, because they surprised me too:
+
+| | 2026 |
+|---|---|
+| Blog posts | 50+ |
+| Commits (my own, across ~50 repos) | ~4,800 |
+| New libraries | DocumentDb, Controls, HttpServer, Hubs, AppDeviceBridge, Speech, Music, OBD, Actors, ... |
+| DocumentDb major versions | v1 (February) to v13 (August), now on 18 providers |
+| Shiny Controls | 0 to 1.3, 80+ controls on MAUI and Blazor |
+| New ways to run .NET MAUI | tvOS, macOS AppKit, Web (DOM), Skia, Impeller, Microsoft.Maui.Graphics |
+| NuGet downloads, all my packages (all-time) | 43.7 million, across 626 packages |
+
+Here's how it happened.
+
+## Winter: Mediator 6, and MAUI where Microsoft doesn't ship it
+
+The year opened with **<a href="/blog/2026/02/shinymediator-whats-new-v6" target="_blank" rel="noopener noreferrer">Shiny Mediator 6</a>**, a <a href="/blog/2026/02/shinymediator-aot" target="_blank" rel="noopener noreferrer">deep dive into why it is fully AOT-safe</a>, and an <a href="/blog/2026/02/shinymediator-comparison" target="_blank" rel="noopener noreferrer">honest comparison with MediatR and FastEndpoints</a>.
+
+Then I started on the thing that took up a huge part of the year: **.NET MAUI on platforms Microsoft doesn't support**. In February that was <a href="/blog/2026/02/maui-appletv-macos" target="_blank" rel="noopener noreferrer">Apple TV and native macOS on AppKit</a>, plus <a href="/blog/2026/02/maui-carplay" target="_blank" rel="noopener noreferrer">CarPlay and Android Auto</a>. The AppKit backend has since moved into Microsoft's official <a href="https://github.com/dotnet/maui-labs" target="_blank" rel="noopener noreferrer">dotnet/maui-labs</a> repo, which is easily the proudest moment of my year.
+
+February also gave us <a href="/blog/2026/02/shiny-maui-tableview" target="_blank" rel="noopener noreferrer">Shiny.Maui.TableView</a> and a small library called <a href="/blog/2026/02/shiny-sqlitedocumentdb" target="_blank" rel="noopener noreferrer">Shiny.SqliteDocumentDb</a>. Neither stayed small.
+
+## Spring: Shiny Client v4, and AI tools in everything
+
+In March, **<a href="/blog/2026/03/shiny-client-v4" target="_blank" rel="noopener noreferrer">Shiny Client v4</a>** shipped with Windows support for BLE, HTTP transfers and locations. Alongside it came <a href="/blog/2026/03/shiny-maui-shell" target="_blank" rel="noopener noreferrer">Shiny MAUI Shell</a>, <a href="/blog/2026/03/shiny-contactstore" target="_blank" rel="noopener noreferrer">ContactStore</a>, <a href="/blog/2026/03/shiny-music" target="_blank" rel="noopener noreferrer">Music</a>, and <a href="/blog/2026/03/shiny-documentdb-v3" target="_blank" rel="noopener noreferrer">DocumentDb v3</a>, when the SQLite document store became one API over four databases.
+
+I also wrote about <a href="/blog/2026/03/maui-ui-testing-mauidevflow" target="_blank" rel="noopener noreferrer">using MauiDevFlow and Claude Code to go from zero UI tests to full coverage</a>. That post set the pattern for the rest of the year: AI writes a lot of the code, and real tools driving real apps keep it honest.
+
+April was **AI tools week**. One idea ran through four libraries: describe something once in C#, and a source generator turns it into an AOT-safe `AIFunction` for Microsoft.Extensions.AI.
+
+- <a href="/blog/2026/04/di-ai-tools" target="_blank" rel="noopener noreferrer">Shiny DI 3.0</a>: mark an interface `[Tool]`
+- <a href="/blog/2026/04/mediator-ai-tools" target="_blank" rel="noopener noreferrer">Mediator 6.3</a>: one contract, three transports
+- <a href="/blog/2026/04/documentdb-ai-tools" target="_blank" rel="noopener noreferrer">DocumentDb AI tools</a>: give your LLM a database
+- <a href="/blog/2026/04/shiny-shell-ai" target="_blank" rel="noopener noreferrer">Shell AI navigation</a>: chat to navigate
+
+May brought <a href="/blog/2026/05/ai-conversation" target="_blank" rel="noopener noreferrer">Shiny.AiConversation</a> (text, voice and wake word in one service) and the first piece of Shiny Controls, the <a href="/blog/2026/05/feedback-service" target="_blank" rel="noopener noreferrer">feedback service</a>.
+
+## Summer: the DocumentDb sprint, and Controls 1.0
+
+From June to August, DocumentDb went from v6 to v13:
+
+- **v6**: <a href="/blog/2026/06/documentdb-v6" target="_blank" rel="noopener noreferrer">vectors, global filters and a real connection pool</a>
+- **Orleans**: <a href="/blog/2026/06/documentdb-orleans" target="_blank" rel="noopener noreferrer">query your grains without waking them</a>, then <a href="/blog/2026/08/documentdb-orleans-stack" target="_blank" rel="noopener noreferrer">all five Orleans provider contracts on one store</a>
+- **v12**: <a href="/blog/2026/07/documentdb-v12" target="_blank" rel="noopener noreferrer">an admin UI, schema-free collections, and a consolidation that deleted 4,300 lines and found four real bugs</a>
+- **v13**: <a href="/blog/2026/08/documentdb-v13" target="_blank" rel="noopener noreferrer">field encryption, a transactional outbox, REST + SSE and MCP</a>
+- **Aspire**: <a href="/blog/2026/08/documentdb-aspire" target="_blank" rel="noopener noreferrer">pick the backend in the AppHost</a>, and the <a href="/blog/2026/08/documentdb-hidden-gems" target="_blank" rel="noopener noreferrer">hidden gems</a> that never made it past a bullet list
+
+Device work kept going too: <a href="/blog/2026/06/shiny-health-v2" target="_blank" rel="noopener noreferrer">Shiny Health 2.0</a>, <a href="/blog/2026/06/datasync" target="_blank" rel="noopener noreferrer">Shiny.Data.Sync</a>, a <a href="/blog/2026/06/cameraview" target="_blank" rel="noopener noreferrer">CameraView that parses passports and receipts</a>, <a href="/blog/2026/07/shiny-ai-tools" target="_blank" rel="noopener noreferrer">contacts, reminders and location as AI tools</a>, and <a href="/blog/2026/07/recognition-intelligence" target="_blank" rel="noopener noreferrer">on-device face and voice recognition</a> for MAUI UI July. <a href="/blog/2026/07/maui-ai-wings" target="_blank" rel="noopener noreferrer">Giving your .NET MAUI app a real set of AI wings</a> pulled all of it into one app.
+
+August was the busiest month of the year:
+
+- **<a href="/blog/2026/08/shiny-httpserver" target="_blank" rel="noopener noreferrer">Shiny.Net.HttpServer</a>**: ten packages, HTTP/1.1 through HTTP/3, running anywhere .NET runs, including inside a MAUI app on a phone
+- **<a href="/blog/2026/08/shiny-controls-1-0" target="_blank" rel="noopener noreferrer">Shiny Controls 1.0</a>**: sixty-odd controls, one token contract, two renderers, zero WebViews, plus <a href="/blog/2026/08/keyframes-motion-icons-shinybutton" target="_blank" rel="noopener noreferrer">keyframes and motion icons</a>
+- **<a href="/blog/2026/08/swiftdotnet" target="_blank" rel="noopener noreferrer">SwiftDotNet</a>**: a shower thought about writing SwiftUI in C# that now renders as SwiftUI, Compose, GTK4, WinUI, DOM, Skia and a terminal
+- **<a href="/blog/2026/08/background-http-transfers" target="_blank" rel="noopener noreferrer">HTTP transfers</a>**: why is this data still not here?
+
+## Fall: bridges, hubs and the web
+
+September brought <a href="/blog/2026/09/shiny-controls-1-3" target="_blank" rel="noopener noreferrer">Shiny Controls 1.3 with free Word, Excel and PowerPoint editors</a>, <a href="/blog/2026/09/appdevicebridge" target="_blank" rel="noopener noreferrer">AppDeviceBridge</a> (a web app inside a MAUI app, updated without app review), and <a href="/blog/2026/09/shiny-appfunctions" target="_blank" rel="noopener noreferrer">AppFunctions</a>, which gives Siri and Gemini access to your app from one C# record.
+
+October was about devices talking to each other. <a href="/blog/2026/10/ble-hubs" target="_blank" rel="noopener noreferrer">BLE Hubs</a> put the SignalR hub model on Bluetooth. Two weeks later <a href="/blog/2026/10/universal-hubs" target="_blank" rel="noopener noreferrer">Universal Hubs</a> taught the same hub to speak Wi-Fi, Multipeer and Nearby. I also gave <a href="/blog/2026/10/shiny-net-http-workhorse" target="_blank" rel="noopener noreferrer">Shiny.Net.Http</a>, the ten-year-old workhorse, the post it always deserved. At the end of the month I got <a href="/blog/2026/10/maui-web-shiny-controls" target="_blank" rel="noopener noreferrer">.NET MAUI running in the browser on real DOM elements, without Blazor</a>.
+
+In November, <a href="/blog/2026/11/agentview-a2ui" target="_blank" rel="noopener noreferrer">AgentView and A2UI</a> let agents answer with real controls instead of describing a table. Then came the post I'd been working toward all year: **<a href="/blog/2026/11/three-desktop-apps" target="_blank" rel="noopener noreferrer">three real desktop apps on one stack</a>**: Shiny Commander, Notcho and FileServe, each on AppKit, GTK4 and WinUI.
+
+## December: drawing MAUI ourselves
+
+The year ended with MAUI drawing its own pixels. The <a href="/blog/2026/12/maui-skia-backend" target="_blank" rel="noopener noreferrer">Skia backend</a> renders the same pixels on macOS, iOS, Android and the web. <a href="/blog/2026/12/maui-impeller-graphics-backends" target="_blank" rel="noopener noreferrer">Impeller and Microsoft.Maui.Graphics</a> are its two siblings. Alongside them came <a href="/blog/2026/12/speech-v4" target="_blank" rel="noopener noreferrer">Shiny.Speech 4.0</a> with Whisper and Parakeet fully on-device, and <a href="/blog/2026/12/media-analysis" target="_blank" rel="noopener noreferrer">a video player that can see and hear</a>.
+
+## Talks and appearances
+
+- **.NET Community Standup** (March 25): <a href="https://www.youtube.com/watch?v=nY74XPjLw0U&list=PLdo4fOcmZ0oX-sL7AFmygVw2A37Hbp8ZS&index=1&t=3648s" target="_blank" rel="noopener noreferrer">watch</a>
+- **Can You Run a .NET MAUI App in a Browser Without Rewriting It?** on the .NET channel (December 23): <a href="https://www.youtube.com/watch?v=wkpGBgaOCo8" target="_blank" rel="noopener noreferrer">watch</a>
+- **<a href="https://www.youtube.com/@GoneDotNet" target="_blank" rel="noopener noreferrer">Gone .NET</a>**, the live stream with <a href="https://x.com/redth" target="_blank" rel="noopener noreferrer">Jonathan Dick</a>
+- New decks this year (slides on <a href="https://github.com/aritchie/talks" target="_blank" rel="noopener noreferrer">GitHub</a>):
+  - *Shiny: .NET everywhere: controls, device services, infrastructure & AI*
+  - *Shiny for Blazor: native power on the web*
+  - *.NET MAUI, everywhere a pixel can go*: Web, Skia and Impeller
+
+## What I learned
+
+**AI changed how much one person can build.** Most of this year's code was written with an agent at my side. The bottleneck moved. Typing stopped being the slow part, and *proof* became the slow part: tests that drive the real app, AOT and trim analyzers that fail the build, and real apps that hit the gaps samples never do. That's why so much of the year went into DevFlow, the <a href="https://github.com/shinyorg/skills" target="_blank" rel="noopener noreferrer">Shiny AI skills</a> and three desktop apps.
+
+**Real apps beat samples.** Commander, Notcho and FileServe found more bugs in Shiny than any sample ever has.
+
+**Too much, too fast is a real cost.** Thirteen major versions of DocumentDb in six months is great if you're me and harder if you depend on it. I owe users more stability in 2027, and I come back to that in the <a href="/blog/2026/12/looking-ahead-2027" target="_blank" rel="noopener noreferrer">2027 post</a>.
+
+Thank you to everyone who filed an issue, sent a PR, sponsored the work or just told me something helped. If Shiny is in a project that makes you money, please consider <a href="https://github.com/sponsors/aritchie" target="_blank" rel="noopener noreferrer">sponsoring it</a>.
+
+See you in 2027.

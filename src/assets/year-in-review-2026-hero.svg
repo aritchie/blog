@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="50%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="accentCyan" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#06b6d4"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+    <linearGradient id="accentPurple" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+    <linearGradient id="accentGreen" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="50%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="softGlow">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="bigGlow">
+      <feGaussianBlur stdDeviation="20" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#334155" stroke-width="0.3" opacity="0.3"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <circle cx="300" cy="320" r="220" fill="#06b6d4" opacity="0.05" filter="url(#softGlow)"/>
+  <circle cx="900" cy="320" r="220" fill="#8b5cf6" opacity="0.05" filter="url(#softGlow)"/>
+  <text x="600" y="110" text-anchor="middle" fill="url(#titleGrad)" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="72" font-weight="800" filter="url(#glow)">2026 in Review</text>
+  <text x="600" y="158" text-anchor="middle" fill="#cbd5e1" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="26">The year Shiny got very, very big</text>
+  <line x1="90" y1="330" x2="1110" y2="330" stroke="url(#titleGrad)" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+  <circle cx="90" cy="330" r="11" fill="#22d3ee" filter="url(#glow)"/>
+  <text x="90" y="296" text-anchor="middle" fill="#22d3ee" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="700">Feb</text>
+  <text x="90" y="268" text-anchor="middle" fill="#94a3b8" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14">Mediator 6 · tvOS · macOS</text>
+  <circle cx="192" cy="330" r="11" fill="#a78bfa" filter="url(#glow)"/>
+  <text x="192" y="380" text-anchor="middle" fill="#a78bfa" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="700">Mar</text>
+  <text x="192" y="408" text-anchor="middle" fill="#94a3b8" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14">Client v4 · Shell</text>
+  <circle cx="294" cy="330" r="11" fill="#34d399" filter="url(#glow)"/>
+  <text x="294" y="296" text-anchor="middle" fill="#34d399" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="700">Apr</text>
+  <text x="294" y="268" text-anchor="middle" fill="#94a3b8" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14">AI tools</text>
+  <circle cx="396" cy="330" r="11" fill="#22d3ee" filter="url(#glow)"/>
+  <text x="396" y="380" text-anchor="middle" fill="#22d3ee" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="700">May</text>
+  <text x="396" y="408" text-anchor="middle" fill="#94a3b8" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14">AiConversation</text>
+  <circle cx="498" cy="330" r="11" fill="#a78bfa" filter="url(#glow)"/>
+  <text x="498" y="296" text-anchor="middle" fill="#a78bfa" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="700">Jun</text>
+  <text x="498" y="268" text-anchor="middle" fill="#94a3b8" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14">DocumentDb v6</text>
+  <circle cx="600" cy="330" r="11" fill="#34d399" filter="url(#glow)"/>
+  <text x="600" y="380" text-anchor="middle" fill="#34d399" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="700">Jul</text>
+  <text x="600" y="408" text-anchor="middle" fill="#94a3b8" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14">AI wings</text>
+  <circle cx="702" cy="330" r="11" fill="#22d3ee" filter="url(#glow)"/>
+  <text x="702" y="296" text-anchor="middle" fill="#22d3ee" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="700">Aug</text>
+  <text x="702" y="268" text-anchor="middle" fill="#94a3b8" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14">HttpServer · Controls 1.0</text>
+  <circle cx="804" cy="330" r="11" fill="#a78bfa" filter="url(#glow)"/>
+  <text x="804" y="380" text-anchor="middle" fill="#a78bfa" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="700">Sep</text>
+  <text x="804" y="408" text-anchor="middle" fill="#94a3b8" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14">AppDeviceBridge</text>
+  <circle cx="906" cy="330" r="11" fill="#34d399" filter="url(#glow)"/>
+  <text x="906" y="296" text-anchor="middle" fill="#34d399" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="700">Oct</text>
+  <text x="906" y="268" text-anchor="middle" fill="#94a3b8" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14">Hubs · MAUI Web</text>
+  <circle cx="1008" cy="330" r="11" fill="#22d3ee" filter="url(#glow)"/>
+  <text x="1008" y="380" text-anchor="middle" fill="#22d3ee" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="700">Nov</text>
+  <text x="1008" y="408" text-anchor="middle" fill="#94a3b8" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14">Desktop apps</text>
+  <circle cx="1110" cy="330" r="11" fill="#a78bfa" filter="url(#glow)"/>
+  <text x="1110" y="296" text-anchor="middle" fill="#a78bfa" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="700">Dec</text>
+  <text x="1110" y="268" text-anchor="middle" fill="#94a3b8" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14">Skia · Impeller</text>
+  <g transform="translate(95, 470)"><rect width="230" height="110" rx="14" fill="url(#cardGrad)" stroke="url(#accentCyan)" stroke-width="2"/><text x="115" y="56" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="38" font-weight="800">50+</text><text x="115" y="88" text-anchor="middle" fill="#94a3b8" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="18">posts</text></g>
+  <g transform="translate(355, 470)"><rect width="230" height="110" rx="14" fill="url(#cardGrad)" stroke="url(#accentPurple)" stroke-width="2"/><text x="115" y="56" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="38" font-weight="800">~4,800</text><text x="115" y="88" text-anchor="middle" fill="#94a3b8" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="18">commits</text></g>
+  <g transform="translate(615, 470)"><rect width="230" height="110" rx="14" fill="url(#cardGrad)" stroke="url(#accentGreen)" stroke-width="2"/><text x="115" y="56" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="38" font-weight="800">v1 → v13</text><text x="115" y="88" text-anchor="middle" fill="#94a3b8" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="18">DocumentDb</text></g>
+  <g transform="translate(875, 470)"><rect width="230" height="110" rx="14" fill="url(#cardGrad)" stroke="url(#accentCyan)" stroke-width="2"/><text x="115" y="56" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="38" font-weight="800">80+</text><text x="115" y="88" text-anchor="middle" fill="#94a3b8" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="18">controls</text></g>
+</svg>
