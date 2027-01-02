@@ -65,7 +65,7 @@ export const GROUPS: ProjectGroup[] = [
 				docs: 'https://shinylib.net',
 				hero: 'projects/shiny-client-hero.svg',
 				tagline:
-					'Device services and background processing for .NET — one API across iOS, Android, tvOS, Mac Catalyst, macOS, Windows, Linux, and Blazor WebAssembly, hosted in MAUI, Avalonia or Uno.',
+					'Device services and background processing for .NET 11 — one API across iOS, Android, tvOS, Mac Catalyst, macOS, Windows, Linux, and Blazor WebAssembly, hosted in .NET MAUI 11, Avalonia or Uno 7.',
 				highlights: [
 					'Bluetooth LE client, GATT hosting & L2CAP',
 					'Classic Bluetooth & accessory pairing sheet',
@@ -74,8 +74,8 @@ export const GROUPS: ProjectGroup[] = [
 					'Biometric authentication',
 					'IKEv2 VPN management',
 					'iBeacon & Eddystone ranging and monitoring',
-					'GPS, geofencing & background location',
-					'Local and push notifications',
+					'GPS, geofencing, visits & batching',
+					'Local, push & communication notifications',
 					'iOS Live Activities & Android Live Updates',
 					'Siri & Gemini App Functions',
 					'Background jobs',
@@ -90,9 +90,11 @@ export const GROUPS: ProjectGroup[] = [
 					'In-app purchases, Game Center & App Store',
 					'Call blocking & identification',
 					'Age Signals & foldable screen posture',
+					'Thermal state & metered networks',
 					'Hosting for MAUI, Avalonia & Uno',
+					'Native AOT & trim clean',
 				],
-				tags: ['MAUI', 'Blazor', 'Hardware'],
+				tags: ['MAUI', 'Blazor', 'Hardware', 'AOT'],
 			},
 			{
 				name: 'DocumentDB',
