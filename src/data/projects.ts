@@ -65,7 +65,7 @@ export const GROUPS: ProjectGroup[] = [
 				docs: 'https://shinylib.net',
 				hero: 'projects/shiny-client-hero.svg',
 				tagline:
-					'Device services and background processing for .NET 11 — one API across iOS, Android, tvOS, Mac Catalyst, macOS, Windows, Linux, and Blazor WebAssembly, hosted in .NET MAUI 11, Avalonia or Uno 7.',
+					'Device services and background processing for .NET — one API across iOS, Android, tvOS, Mac Catalyst, macOS, Windows, Linux, and Blazor WebAssembly, hosted in .NET MAUI, Avalonia or Uno.',
 				highlights: [
 					'Bluetooth LE client, GATT hosting & L2CAP',
 					'Classic Bluetooth & accessory pairing sheet',
@@ -262,7 +262,7 @@ export const GROUPS: ProjectGroup[] = [
 					'Declare what your app can do once in C# — Siri gets App Intents on iOS, Gemini gets AppFunctions on Android, and your own LLM gets tools.',
 				highlights: [
 					'Siri, Spotlight, Shortcuts & Apple Intelligence',
-					'Gemini via Android 16 AppFunctions',
+					'Gemini via Android AppFunctions',
 					'No Swift, Kotlin, plist or manifest',
 					'Entities with pickers & generated search',
 					'Siri phrases with zero user setup',
@@ -429,7 +429,7 @@ export const GROUPS: ProjectGroup[] = [
 				hero: 'projects/efcore-hero.svg',
 				docs: 'https://shinylib.net/efcore/',
 				tagline:
-					'Feature packages for EF Core 10 that fill the gaps EF leaves — plugged in through EF\'s own extension points, never a base DbContext.',
+					'Feature packages for EF Core that fill the gaps EF leaves — plugged in through EF\'s own extension points, never a base DbContext.',
 				highlights: [
 					'Spatial, vector & FTS5 on mobile SQLite',
 					'Transactional outbox with retries',
@@ -449,7 +449,7 @@ export const GROUPS: ProjectGroup[] = [
 				highlights: [
 					'FCM push for iOS and Android',
 					'Firestore provider for DocumentDB',
-					'Single slim binding for Firebase iOS 12.x',
+					'Single slim binding for Firebase iOS',
 				],
 				tags: ['MAUI', 'Data'],
 			},
